@@ -1,0 +1,5 @@
+Ekstrak ZIP ke folder sementara. Cadangkan folder templates dan static proyek Copy(9). Salin isi templates dan static dari ZIP ke folder senama dalam proyek, izinkan Replace. Jangan hapus folder lama. Mulai ulang Flask dan tekan Ctrl+F5.
+
+Cek sebagai warga: buat laporan, pilih tiga foto asli, periksa GPS dan pratinjau. Cek sebagai petugas: cari ID, filter status, buka detail, periksa rekap dan peta. Uji OTP dan alur lupa kata sandi menggunakan akun uji.
+
+Evaluasi desain: beranda mengutamakan satu aksi dan tiga tahap; formulir memisahkan foto, GPS, dan rincian; detail mengutamakan bukti foto; dashboard menampilkan status berlabel dan distribusi. Label bidang, konfirmasi, pesan kesalahan, syarat foto dan privasi tetap tersedia. Tampilan menggunakan ilustrasi jalan lokal dalam SVG dan font proyek. Evaluasi ini adalah pemeriksaan desain, bukan UAT baru.

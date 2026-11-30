@@ -1,0 +1,17 @@
+.j3-icon{display:block;flex:none;width:20px;height:20px;color:inherit}
+.account-panel .j3-heading{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;width:100%;gap:10px;margin:0 0 20px;text-align:center}
+.j3-heading h1{width:100%;max-width:none;margin:0;padding:0;text-align:center}
+.j3-avatar,.j3-heading>.jc-icon{display:grid;place-items:center;width:44px;height:44px;background:#e5f1f8;color:#00558e;border-radius:10px;margin:0}.j3-heading>.jc-icon{padding:10px}
+.account-panel .j3-field{position:relative;display:block;width:100%;margin:4px 0 0}.j3-field>.j3-icon{position:absolute;top:50%;left:13px;transform:translateY(-50%);color:#3e627b;z-index:2;pointer-events:none}
+.account-panel .j3-field input{box-sizing:border-box;width:100%;margin:0!important;padding-inline-start:42px!important;background-image:none!important}.account-panel .j3-field>.jc-secret{margin:0}.account-panel .j3-field .jc-toggle{z-index:3}
+.account-panel .j3-login{display:grid;grid-template-columns:minmax(0,1fr);row-gap:0}.j3-login>label{margin:0}.j3-login>label+label{margin-top:14px}.account-panel .j3-login .jc-forgot{justify-self:end;margin:4px 0 14px;padding:0;font-style:italic}.account-panel .jc-links>a{display:block;width:100%;text-align:center}
+header.j3-resident{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header.j3-resident nav{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;min-width:0}header.j3-resident nav form{display:flex;align-items:center;gap:4px;margin:0}.j3-menu,.j3-identity{display:inline-flex;align-items:center;justify-content:center;gap:7px}.j3-menu{padding:7px 10px;border-radius:6px;min-height:40px}.j3-menu:hover,.j3-menu[aria-current]{background:#e5f1f8;color:#002248;text-decoration:none}.j3-menu[aria-current]{box-shadow:inset 0 -2px #2680be}.j3-identity{max-width:17ch;min-width:0;padding:5px 9px;border:1px solid #a9c9dc;border-radius:20px}.j3-identity b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.j3-resident nav .j3-icon{width:18px;height:18px}.j3-resident form[action="/language"] select{width:auto}
+@media(max-width:850px){header.j3-resident{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}header.j3-resident nav{display:contents}header.j3-resident .brand{grid-column:1;grid-row:1}.j3-resident .j3-identity{grid-column:2;grid-row:1;justify-self:end;max-width:15ch}.j3-resident .j3-menu{justify-self:start}.j3-resident form[action="/language"]{justify-self:start}.j3-resident form[action="/logout"]{justify-self:end}}
+
+/* One language control for every role; the select remains native. */
+header nav .jc-language{display:inline-flex;align-items:center;position:relative;color:#00558e}
+header nav .jc-language>.j3-icon{position:absolute;left:9px;width:17px;height:17px;pointer-events:none;z-index:1}
+header nav .jc-language select{box-sizing:border-box;width:auto;min-width:74px;min-height:38px;margin:0;padding-left:32px;color:#002248;background-color:#fff;border:1px solid #b8cddb;border-radius:7px}
+.detail-columns .detection-caption{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:12px 0 18px}
+.detail-columns .detection-caption>b{line-height:1.4;color:#002248}
+.detail-columns .detection-caption>.badge{display:inline-flex;align-items:center;margin:0;padding:4px 10px;border:1px solid #cbdfea;border-radius:999px;color:#00558e;background:#eef6fa;line-height:1.35;white-space:nowrap}

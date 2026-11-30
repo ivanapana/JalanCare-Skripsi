@@ -1,0 +1,12 @@
+.account-panel .jc-forgot{display:block;text-align:right;justify-self:end;margin:0 0 .45rem auto}
+.jc-links{text-align:center;border-top:1px solid #d6e2ea;margin-top:1.25rem;padding-top:1rem}
+.jc-links p{margin:0 0 .45rem;text-align:center}
+.jc-secret{position:relative;min-width:0}
+.jc-secret label{display:block;margin-bottom:0}
+.jc-secret input{width:100%;box-sizing:border-box;padding-right:5rem}
+.jc-secret .jc-toggle{position:absolute;right:.4rem;bottom:.35rem;width:auto;min-height:0;margin:0;padding:.35rem .65rem;border:0;border-radius:.4rem;background:#e9f1f7;color:#154466;font-size:.85rem;line-height:1.35}
+.jc-wait,.jc-greeting{padding:.8rem 1rem;border-radius:.65rem;background:#eef5f9;color:#183e55}
+.jc-wait strong{font-variant-numeric:tabular-nums}
+.account-panel .jc-register-return{display:block;width:fit-content;max-width:100%;margin:1rem auto 0;text-align:center;justify-self:center}
+.jc-secret .jc-toggle{background:transparent;color:#40586b;display:grid;place-items:center;padding:.32rem .5rem}
+.jc-secret .jc-toggle:hover,.jc-secret .jc-toggle:focus-visible{background:#e9f1f7}

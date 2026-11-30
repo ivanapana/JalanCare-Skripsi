@@ -1,4 +1,5 @@
 """Storage/auth boundaries and rollback tests; no real cloud credentials needed."""
+
 import io
 import sys
 from pathlib import Path
@@ -29,8 +30,13 @@ def backend(role='warga', owner='owner', exists=True):
     result.auth = Mock()
     result.auth.get_user.return_value = SimpleNamespace(disabled=False)
     result.auth.create_custom_token.return_value = b'custom-token'
+
     def verify(*args, **kwargs):
-        return {'uid': 'actor', **result.auth.create_custom_token.call_args.kwargs['developer_claims']}
+        return {
+            'uid': 'actor',
+            **result.auth.create_custom_token.call_args.kwargs['developer_claims'],
+        }
+
     result.auth.verify_id_token.side_effect = verify
     return result
 
@@ -62,8 +68,11 @@ def test_staff_token_uses_staff_uid_but_owner_path():
     claim_call = db.auth.create_custom_token.call_args
     assert claim_call.args == ('actor',)
     assert claim_call.kwargs['developer_claims'] == {
-        'role': 'authenticated', 'jalancare_report': RID,
-        'jalancare_action': 'read', 'jalancare_staff': True}
+        'role': 'authenticated',
+        'jalancare_report': RID,
+        'jalancare_action': 'read',
+        'jalancare_staff': True,
+    }
     assert 'signInWithCustomToken' in post.call_args.args[0]
     db.auth.set_custom_user_claims.assert_not_called()
 
@@ -120,8 +129,14 @@ def report_fixture(tmp_path):
     db.photo_access.return_value = photos
     db.report.return_value = None
     service = FirebaseService(db, tmp_path, strict_cloud=True)
-    report = dict(idLaporan=RID, idPengguna='owner', timestamp='2026-10-24T00:00:00+00:00',
-                  narrativeSource='gemini', foto=[], status='Menunggu Verifikasi')
+    report = dict(
+        idLaporan=RID,
+        idPengguna='owner',
+        timestamp='2026-10-24T00:00:00+00:00',
+        narrativeSource='gemini',
+        foto=[],
+        status='Menunggu Verifikasi',
+    )
     return service, db, photos, report, folder
 
 
@@ -130,7 +145,9 @@ def test_cloud_save_keeps_firestore_metadata_and_six_processed_images(tmp_path):
     result = service.simpanDataLaporan(report, folder)
     assert result['storage'] == 'supabase'
     assert result['idPengguna'] == 'owner'
-    assert result['citraUrls'] == [f'supabase://laporan-foto/owner/{RID}/foto_foto{i}.jpg' for i in (1, 2, 3)]
+    assert result['citraUrls'] == [
+        f'supabase://laporan-foto/owner/{RID}/foto_foto{i}.jpg' for i in (1, 2, 3)
+    ]
     assert result['citraKiri'] == result['citraUrls'][0]
     assert photos.upload_file.call_count == 6
     db.save_report.assert_called_once_with(result)
@@ -165,23 +182,43 @@ def test_supabase_media_checks_permissions_before_downloading(tmp_path):
     from app import create_app
     from store import LocalStore
     from PIL import Image
+
     db = LocalStore(tmp_path / 'local.sqlite')
-    app = create_app(dict(TESTING=True, PRIVATE=tmp_path, STORE=db, MODE='demo',
-        DETECTOR=Mock(), PRIVACY_DETECTOR=Mock()))
+    app = create_app(
+        dict(
+            TESTING=True,
+            PRIVATE=tmp_path,
+            STORE=db,
+            MODE='demo',
+            DETECTOR=Mock(),
+            PRIVACY_DETECTOR=Mock(),
+        )
+    )
     owner = next(u for u in db.users() if u['role'] == 'warga')
     other = db.create_user('other@example.test', 'password123', 'Other')
-    db.save_report(dict(idLaporan=RID, idPengguna=owner['uid'], storage='supabase',
-        timestamp='2026-10-24T00:00:00+00:00', latitude=1.4, longitude=124.9,
-        status='Menunggu Verifikasi', foto=[dict(angle='foto1', boxes=[])]))
+    db.save_report(
+        dict(
+            idLaporan=RID,
+            idPengguna=owner['uid'],
+            storage='supabase',
+            timestamp='2026-10-24T00:00:00+00:00',
+            latitude=1.4,
+            longitude=124.9,
+            status='Menunggu Verifikasi',
+            foto=[dict(angle='foto1', boxes=[])],
+        )
+    )
     jpeg = io.BytesIO()
     Image.new('RGB', (640, 640)).save(jpeg, format='JPEG')
     access = Mock()
     access.download.return_value = jpeg.getvalue()
     db.photo_access = Mock(return_value=access)
     client = app.test_client()
+
     def login_as(uid):
         with client.session_transaction() as session:
             session.update(uid=uid, auth_version='2.5.1')
+
     login_as(other['uid'])
     assert client.get(f'/media/{RID}/foto/foto1').status_code == 403
     db.photo_access.assert_not_called()
@@ -200,7 +237,9 @@ def test_upload_headers_no_upsert_and_no_raw_provider_errors(tmp_path):
         photos.upload_file('foto_foto1.jpg', file)
     assert post.call_args.kwargs['headers']['x-upsert'] == 'false'
     assert post.call_args.kwargs['headers']['Content-Type'] == 'image/jpeg'
-    with patch('photo_storage.requests.get', return_value=Mock(ok=False, status_code=403, text='secret')):
+    with patch(
+        'photo_storage.requests.get', return_value=Mock(ok=False, status_code=403, text='secret')
+    ):
         with pytest.raises(PhotoStorageError) as error:
             photos.download('foto_foto1.jpg')
     assert 'secret' not in str(error.value)

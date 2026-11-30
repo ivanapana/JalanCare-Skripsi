@@ -1,0 +1,5 @@
+<form method="post" action="{{ url_for('email_code',purpose=purpose) }}">
+<input type="hidden" name="csrf" value="{{ csrf() }}">
+<label>Email penerima kode<input type="email" name="email" required maxlength="254" autocomplete="email" value="{{ session.get('code_email_'+purpose,'') }}"></label>
+<button type="submit">Kirim kode ke email</button>
+<small>Kode berlaku 10 menit. Masukkan kode di browser ini.</small></form><hr>

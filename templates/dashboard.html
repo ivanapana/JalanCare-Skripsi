@@ -1,1 +1,88 @@
-{% extends 'base.html' %}{% block content %}<div class="pagehead"><div><span class="eyebrow">{{ t('PEMANTAUAN LAPORAN','REPORT MONITORING') }}</span><h1>{{ t('Dashboard laporan masuk','Incoming reports dashboard') if user.role=='petugas' else t('Riwayat laporan saya','My report history') }}</h1><p>{{ t('Laporan dan status penanganannya.','Reports and their current status.') }}</p></div>{% if user.role=='warga' %}<a class="button" href="/report/new">+ {{ t('Buat laporan','New report') }}</a>{% endif %}</div>{% if user.role=='petugas' %}<div class="summary-metrics"><article class="metric"><span>{{ t('Total laporan','Total reports') }}</span><strong>{{ total }}</strong></article>{% for s in statuses %}<article class="metric"><span>{{ status_text(s) }}</span><strong>{{ counts[s] }}</strong></article>{% endfor %}</div>{% endif %}<p id="reports-live-message" class="muted" hidden></p><section class="card"><div class="sectionhead"><h2>{{ t('Daftar laporan','Report list') }}</h2><span class="muted">{{ rows|length }} {{ t('laporan ditampilkan','reports shown') }}</span></div>{% include 'filters.html' %}<p class="scroll-hint">{{ t('Geser tabel ke samping untuk melihat status dan tombol Detail.','Scroll the table sideways to see statuses and Details.') }}</p><div class="tablewrap" tabindex="0" role="region" aria-label="{{ t('Tabel laporan, dapat digeser ke samping','Reports table, scroll horizontally') }}"><table id="report-table"><caption class="sr-only">{{ t('Daftar laporan sesuai filter','Reports matching the selected filters') }}</caption><thead><tr><th>{{ t('Tanggal','Date') }}</th><th>{{ t('Lokasi','Location') }}</th><th>Status</th><th><span class="sr-only">{{ t('Tindakan','Actions') }}</span></th></tr></thead><tbody>{% for r in rows %}<tr data-report-row="{{ r.idLaporan }}"><td>{{ r.timestamp[:10] }}</td><td><b>{{ r.namaJalan }}</b>{% set locality=location_text(r.get('daerah')) %}{% set region=location_text(r.get('kabupaten')) %}{% if locality or region %}<small>{{ locality or region }}{% if locality and region and locality!=region %} · {{ region }}{% endif %}</small>{% endif %}</td><td><span class="badge {{ badge_class(r.status) }}" data-live-report="{{ r.idLaporan }}">{{ status_text(r.status) }}</span></td><td><a class="button small secondary" href="/report/{{ r.idLaporan }}">{{ t('Detail','Details') }}</a></td></tr>{% else %}<tr><td colspan="4" class="empty"><strong>{{ t('Belum ada laporan untuk pilihan ini.','No reports match these filters.') }}</strong>{{ t('Coba ubah filter wilayah, status, atau tanggal.','Try changing the area, status or date filters.') }}</td></tr>{% endfor %}</tbody></table></div>{% if user.role=='petugas' %}<div id="export" class="actions export-actions"><a class="button" href="/export/pdf?{{ request.query_string.decode() }}">{{ t('Ekspor PDF','Export PDF') }} ↓</a><a class="button secondary" href="/export/xlsx?{{ request.query_string.decode() }}">{{ t('Ekspor Excel','Export Excel') }} ↓</a></div>{% endif %}</section>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}<p class="jc-greeting">{{ t('Selamat datang,','Welcome,') }} <strong>{{ user.nama }}</strong></p>
+    <div class="pagehead">
+        <div>
+            
+            <h1>
+                {{ t('Dashboard laporan masuk','Incoming reports dashboard') if
+      user.role=='petugas' else t('Riwayat laporan saya','My report history') }}
+            </h1>
+            
+        </div>
+        {% if user.role=='warga' %}<a class="button"
+                                      href="/report/new"><i aria-hidden="true" class="jc2-i i-add"></i>{{ t('Buat laporan','New report') }}</a>{% endif %}
+    </div>
+    <div class="summary-metrics">
+            <article class="metric"><i aria-hidden="true" class="jc2-i i-file"></i>
+                <span>{{ t('Total laporan','Total reports') if user.role=='petugas' else t('Sesuai filter','Matching filters') }}</span><strong>{{ total if user.role=='petugas' else rows|length }}</strong>
+            </article>
+            {% for s in statuses %}
+                <article class="metric tone-{{ {'Menunggu Verifikasi':'clock','Sedang Ditangani':'wrench','Selesai':'check','Ditolak':'x'}.get(s,'file') }}"><i aria-hidden="true" class="jc2-i i-{{ {'Menunggu Verifikasi':'clock','Sedang Ditangani':'wrench','Selesai':'check','Ditolak':'x'}.get(s,'file') }}"></i>
+                    <span>{{ status_text(s) }}</span><strong>{{ counts[s] if user.role=='petugas' else rows|selectattr('status','equalto',s)|list|length }}</strong><progress aria-label="{{ status_text(s) }}" max="{{ [1,total]|max if user.role=='petugas' else [1,rows|length]|max }}" value="{{ counts[s] if user.role=='petugas' else rows|selectattr('status','equalto',s)|list|length }}"></progress>
+                </article>
+            {% endfor %}
+        </div>
+    <p id="reports-live-message" class="muted" hidden></p>
+    <section class="card">
+        <div class="sectionhead">
+            <h2>{{ t('Daftar laporan','Report list') }}</h2>
+            
+        </div>
+        {% include 'filters.html' %}
+        
+        <div class="tablewrap"
+             tabindex="0"
+             role="region"
+             aria-label="{{ t('Tabel laporan, dapat digeser ke samping','Reports table, scroll horizontally') }}">
+            <table id="report-table">
+                <caption class="sr-only">
+                    {{ t('Daftar laporan sesuai filter','Reports matching the selected
+        filters') }}
+                </caption>
+                <thead>
+                    <tr>
+                        <th>{{ t('Tanggal','Date') }}</th>
+                        <th>{{ t('Lokasi','Location') }}</th>
+                        <th>Status</th>
+                        <th><span class="sr-only">{{ t('Tindakan','Actions') }}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rows %}
+                        <tr data-report-row="{{ r.idLaporan }}">
+                            <td>{{ r.timestamp|local_date }}<small>{{ t('ID laporan','Report ID') }}<br><strong style="display:inline-block;color:#075985;background:#eaf5fa;border-radius:5px;padding:2px 7px;white-space:nowrap">{{ r.kodeLaporan }}</strong></small></td>
+                            <td>{% if user.role=='warga' and r.foto and r.foto[0].angle %}<img class="jc-thumb" loading="lazy" alt="" src="/media/{{ r.idLaporan }}/deteksi/{{ r.foto[0].angle }}">{% endif %}<b>{{ r.namaJalan }}</b>{% set
+            locality=location_text(r.get('daerah')) %}{% set
+            region=location_text(r.get('kabupaten')) %}{% if locality or region
+            %}<small>{{ locality or region }}{% if locality and region and
+              locality!=region %} · {{ region }}{% endif %}</small>{% endif %}
+{% if user.role=='petugas' and r.get('latitude') is number and r.get('longitude') is number %}<small>GPS: {{ '%.5f, %.5f'|format(r.latitude,r.longitude) }}</small>{% endif %}
+                                            </td>
+                                            <td>
+                                                <span class="badge {{ badge_class(r.status) }}"
+                                                      data-live-report="{{ r.idLaporan }}">{{ status_text(r.status) }}</span>
+                                            </td>
+                                            <td>
+                                                <a class="button small secondary"
+                                                   href="/report/{{ r.idLaporan }}">{{ t('Detail','Details') }}</a>
+                                            </td>
+                                            </tr>
+                                        {% else %}
+                                            <tr>
+                                                <td colspan="4" class="empty">
+                                                    <strong>{{ t('Belum ada laporan untuk pilihan ini.','No reports match
+              these filters.') }}</strong>{{ t('Coba ubah filter wilayah, status, atau tanggal.','Try
+            changing the area, status or date filters.') }}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% if user.role=='petugas' %}
+                                <div id="export" class="actions export-actions">
+                                    <a class="button" href="/export/pdf?{{ request.query_string.decode() }}">{{ t('Ekspor PDF','Export PDF') }} ↓</a><a class="button secondary" href="/export/xlsx?{{ request.query_string.decode() }}">{{ t('Ekspor Excel','Export Excel') }} ↓</a>
+                                </div>
+                            {% endif %}
+                        </section>
+                    {% endblock %}

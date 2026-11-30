@@ -1,37 +1,122 @@
 {% extends 'base.html' %}{% block content %}
-<section class="hero">
+<section class="jc-cover">
   <div>
-    <span class="eyebrow">{{ t('PELAPORAN JALAN PROVINSI · SULAWESI UTARA','PROVINCIAL ROAD REPORTING · NORTH SULAWESI') }}</span>
-    <h1>{{ t('Jalan yang lebih baik','Better roads') }}<br><em>{{ t('dimulai dari laporanmu.','start with your report.') }}</em></h1>
-    <p>{{ t('Dokumentasikan lubang jalan dari tiga sudut. JalanCare membantu mendeteksi lubang dan menyusun laporan untuk diperiksa petugas dinas.','Photograph potholes from three angles. JalanCare helps detect potholes and prepare reports for review by authorized staff.') }}</p>
+    <span class="jc-kicker">JalanCare / Sulawesi Utara</span>
+    <h1>{{ t('Laporkan jalan berlubang','Report a pothole') }}</h1>
+    <p>
+      {{ t('Kirim tiga foto jalan provinsi dan pantau penanganannya.','Submit
+      three photos of a provincial road and track your report.') }}
+    </p>
     <div class="actions">
-      <a class="button" href="{{ url_for('new_report') if user and user.role=='warga' else url_for('dashboard') if user else url_for('register') }}">{{ t('Buka dashboard','Open dashboard') if user and user.role=='petugas' else t('Mulai laporkan','Start reporting') }} <span aria-hidden="true">→</span></a>
-      <a class="button secondary" href="#how">{{ t('Lihat cara kerja','How it works') }}</a>
+      <a
+        class="button"
+        href="{{ url_for('new_report') if user and user.role=='warga' else url_for('dashboard') if user else url_for('register') }}"
+        >{{ t('Buka dashboard','Open dashboard') if user and
+        user.role=='petugas' else t('Buat laporan','New report') }} →</a
+      ><a href="#how">{{ t('Cara melapor','How to report') }}</a>
     </div>
-    <div class="herofoot">{{ t('3 foto asli · Lokasi GPS foto · Status penanganan','3 original photos · Photo GPS location · Handling status') }}</div>
   </div>
-  <figure class="road-visual" style="margin:0">
-    <span class="visual-label">{{ t('DARI FOTO MENJADI LAPORAN','FROM PHOTOS TO REPORTS') }}</span>
-    <svg viewBox="0 0 420 300" role="img" aria-labelledby="road-title"><title id="road-title">{{ t('Ilustrasi deteksi lubang pada jalan, bukan hasil pengujian model','Illustration of road pothole detection, not a model test result') }}</title>
-      <path d="M35 295 155 5h110l120 290" fill="#b4c7d8"/><path d="M58 295 166 5h88l108 290" fill="#3d5468"/>
-      <path d="m210 18 0 32m0 24v38m0 26v42m0 28v65" stroke="#d6e1ea" stroke-width="5"/>
-      <path d="M178 182c-21-11-39 0-47 16-7 21 8 34 27 32 23 4 43-5 48-20 4-14-13-25-28-28Z" fill="#1d3345"/>
-      <rect x="116" y="168" width="103" height="72" rx="4" fill="none" stroke="#8bd3e4" stroke-width="2"/>
-      <path d="M116 182v-14h14m75 0h14v14m0 44v14h-14m-75 0h-14v-14" fill="none" stroke="#c5f2fb" stroke-width="4"/>
-      <path d="M225 198h48l24-27" fill="none" stroke="#1766ae" stroke-width="2"/>
-      <rect x="265" y="137" width="141" height="40" rx="7" fill="white" stroke="#adc5db"/>
-      <text x="278" y="162" fill="#174d80" font-family="Segoe UI,Arial,sans-serif" font-size="12">{{ t('Area deteksi lubang','Pothole detection area') }}</text>
+  <figure
+    role="img"
+    aria-label="{{ t('Ilustrasi lubang jalan','Road pothole illustration') }}"
+  >
+    <svg viewBox="0 0 460 240" aria-hidden="true">
+      <rect width="460" height="240" fill="#d9ebf3" />
+      <path d="M0 73 116 35 210 64 320 28 460 60v180H0" fill="#a9ccdf" />
+      <path d="M0 111 155 67 294 82 402 51 460 66v174H0" fill="#74aed4" />
+      <path
+        d="M243 66Q366 100 249 127T186 240H0q-9-78 159-119T243 66"
+        fill="#28495d"
+      />
+      <path
+        d="M247 72q64 23-46 58T75 240"
+        fill="none"
+        stroke="#fff"
+        stroke-width="3"
+        stroke-dasharray="12 9"
+      />
+      <path d="m121 190 23-7 27 4 14 9-19 10-40-2-11-7z" fill="#102d42" />
+      <path
+        d="M104 188v-12h19m51 0h20v13m0 13v13h-20m-51 0h-19v-13"
+        fill="none"
+        stroke="#c4f1ff"
+        stroke-width="3"
+      />
     </svg>
-    <figcaption class="visual-caption">{{ t('Ilustrasi alur deteksi. Laporan dan hasil pemeriksaan dapat dipantau melalui akun pengguna.','Detection illustration. Reports and inspection results can be tracked through your account.') }}</figcaption>
   </figure>
 </section>
-<section id="how" class="home-steps">
-  <span class="eyebrow">{{ t('ALUR PELAPORAN','REPORTING PROCESS') }}</span>
-  <h2>{{ t('Dari dokumentasi ke tindak lanjut','From documentation to follow-up') }}</h2>
-  <div class="grid3">
-    {% for n,title,body in [('01',t('Siapkan tiga foto','Prepare three photos'),t('Ambil sisi kiri, kanan, dan tampak atas. Gunakan foto asli dengan GPS dan pastikan lubang terlihat jelas.','Take left, right and top views. Use original photos with GPS and keep the pothole clearly visible.')),('02',t('Kirim dan periksa hasil','Submit and review'),t('Sistem memeriksa lokasi dan foto, lalu menyimpan laporan jika memenuhi ketentuan. Periksa hasil deteksi serta narasi yang dibuat.','The system checks the location and photos, then saves eligible reports. Review the detection results and generated narrative.')),('03',t('Pantau penanganan','Track progress'),t('Petugas memverifikasi laporan dan memperbarui statusnya. Lihat perkembangan serta catatan petugas di riwayat laporan.','Staff verify reports and update their status. View progress and staff notes in your report history.'))] %}
-    <article class="card"><span class="step">{{ n }}</span><h3>{{ title }}</h3><p>{{ body }}</p></article>
-    {% endfor %}
-  </div>
+<section id="how">
+  <h2>{{ t('Cara melapor','How to report') }}</h2>
+  <ol class="jc-flow">
+    <li>
+      <svg
+        class="jc-icon"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0" />
+      </svg>
+      <div>
+        <small>01</small>
+        <h3>{{ t('Ambil tiga foto','Take three photos') }}</h3>
+        <p>
+          {{ t('Berhenti di tempat aman. Foto sisi kiri, kanan, dan atas.','Stop
+          somewhere safe. Capture left, right and top views.') }}
+        </p>
+      </div>
+    </li>
+    <li>
+      <svg
+        class="jc-icon"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z M14 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0"
+        />
+      </svg>
+      <div>
+        <small>02</small>
+        <h3>{{ t('Kirim foto asli','Submit originals') }}</h3>
+        <p>
+          {{ t('Aktifkan GPS kamera sebelum memotret. Masuk untuk
+          mengirim.','Enable camera GPS before taking photos. Sign in to
+          submit.') }}
+        </p>
+      </div>
+    </li>
+    <li>
+      <svg
+        class="jc-icon"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 3h14v18H5z M8 8h8 M8 13l2 2 5-5" />
+      </svg>
+      <div>
+        <small>03</small>
+        <h3>{{ t('Pantau laporan','Track progress') }}</h3>
+        <p>
+          {{ t('Lihat status dan catatan petugas di riwayat laporan.','Check
+          your report history for status and staff notes.') }}
+        </p>
+      </div>
+    </li>
+  </ol>
 </section>
 {% endblock %}

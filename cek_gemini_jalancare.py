@@ -1,4 +1,5 @@
 """Diagnostik narasi memakai data contoh; tidak mengubah laporan atau konfigurasi."""
+
 import importlib.metadata
 import json
 import os
@@ -29,9 +30,11 @@ def say(label, value):
 def main():
     print('PEMERIKSAAN GEMINI JALANCARE — DATA CONTOH', flush=True)
     if not KEY:
-        print('GEMINI_API_KEY kosong. Hentikan dan periksa .env.');return
+        print('GEMINI_API_KEY kosong. Hentikan dan periksa .env.')
+        return
     import narrative
     from google import genai
+
     say('File narasi yang dibaca:', narrative.__file__)
     say('Model:', MODEL)
     say('Versi google-genai:', importlib.metadata.version('google-genai'))
@@ -53,8 +56,11 @@ def main():
             raw = response.output_text if method == 'interactions.create' else response.text
             say('Jumlah karakter respons:', len(raw) if isinstance(raw, str) else 0)
             obj = json.loads(raw)
-            structure = (isinstance(obj, dict) and set(obj) == {'deskripsi', 'tindakLanjut'}
-                         and all(isinstance(v, str) and v.strip() and len(v) <= 1000 for v in obj.values()))
+            structure = (
+                isinstance(obj, dict)
+                and set(obj) == {'deskripsi', 'tindakLanjut'}
+                and all(isinstance(v, str) and v.strip() and len(v) <= 1000 for v in obj.values())
+            )
             say('Struktur narasi valid:', bool(structure))
             if structure:
                 narrative.validate_prose(obj)
@@ -73,21 +79,36 @@ def main():
             client = original_client(**kwargs)
             clients.append(client)
             return SimpleNamespace(
-                interactions=SimpleNamespace(create=lambda **kw: inspect_call(
-                    'interactions.create', client.interactions.create, **kw)),
-                models=SimpleNamespace(generate_content=lambda **kw: inspect_call(
-                    'models.generate_content', client.models.generate_content, **kw)))
+                interactions=SimpleNamespace(
+                    create=lambda **kw: inspect_call(
+                        'interactions.create', client.interactions.create, **kw
+                    )
+                ),
+                models=SimpleNamespace(
+                    generate_content=lambda **kw: inspect_call(
+                        'models.generate_content', client.models.generate_content, **kw
+                    )
+                ),
+            )
         except Exception as error:
             say('JENIS ERROR SDK:', type(error).__name__)
             say('RINCIAN ERROR SDK:', error)
             raise
 
     genai.Client = checked_client
-    report = dict(idLaporan='diagnostik-contoh', namaJalan='Jalan Contoh',
-                  kabupaten='Minahasa', latitude=1.3, longitude=124.9,
-                  timestamp='2026-10-25T00:00:00+00:00', keterangan='',
-                  foto=[dict(angle=f'foto{i}', boxes=[dict(confidence=.8,
-                        xyxy=[100, 100, 200, 200])]) for i in (1, 2, 3)])
+    report = dict(
+        idLaporan='diagnostik-contoh',
+        namaJalan='Jalan Contoh',
+        kabupaten='Minahasa',
+        latitude=1.3,
+        longitude=124.9,
+        timestamp='2026-10-25T00:00:00+00:00',
+        keterangan='',
+        foto=[
+            dict(angle=f'foto{i}', boxes=[dict(confidence=0.8, xyxy=[100, 100, 200, 200])])
+            for i in (1, 2, 3)
+        ],
+    )
     try:
         _, source, warning = narrative.generate(report, KEY, MODEL)
         say('HASIL AKHIR SUMBER NARASI:', source)
@@ -95,12 +116,17 @@ def main():
         if not calls:
             say('Petunjuk:', 'Permintaan API belum dipanggil. Periksa error SDK di atas.')
         if source == 'gemini':
-            print('Tes narasi lengkap berhasil. Jika website masih gagal, restart server dan periksa data laporan nyata.', flush=True)
+            print(
+                'Tes narasi lengkap berhasil. Jika website masih gagal, restart server dan periksa data laporan nyata.',
+                flush=True,
+            )
     finally:
         genai.Client = original_client
         for client in clients:
-            try:client.close()
-            except Exception:pass
+            try:
+                client.close()
+            except Exception:
+                pass
 
 
 if __name__ == '__main__':
